@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Buzz In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #12151E;
+    --ink-2: #1B2030;
+    --ink-3: #232942;
+    --paper: #F3EFE4;
+    --gold: #F2B705;
+    --gold-2: #C98F02;
+    --coral: #FF5C5C;
+    --teal: #22C3AC;
+    --slate: #9098AC;
+    --slate-dim: #4A5168;
+    --font-display: 'Archivo Black', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; height:100%; }
+  body{
+    background: radial-gradient(ellipse at 50% -10%, #1A1F30 0%, var(--ink) 60%);
+    color: var(--paper);
+    font-family: var(--font-body);
+    min-height:100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root{ min-height:100vh; display:flex; flex-direction:column; }
+  button, input{ font-family: inherit; }
+  button{ touch-action:manipulation; cursor:pointer; border:none; }
+  button:focus-visible, input:focus-visible{ outline:3px solid var(--teal); outline-offset:2px; }
+  .screen{ flex:1; display:flex; flex-direction:column; padding:28px 20px 36px; max-width:560px; margin:0 auto; width:100%; }
+  .leave{
+    align-self:flex-start; background:none; color:var(--slate); font-size:14px; font-weight:600;
+    padding:6px 0; margin-bottom:8px; letter-spacing:.02em;
+  }
+  .leave:active{ color:var(--paper); }
+
+  /* ---------- Role screen ---------- */
+  .hero{ text-align:center; margin-top:8vh; margin-bottom:36px; }
+  .wordmark{ font-family:var(--font-display); font-size:52px; letter-spacing:-1px; line-height:1; }
+  .wordmark .accent{ color:var(--gold); }
+  .tagline{ color:var(--slate); font-size:15px; margin-top:10px; max-width:320px; margin-left:auto; margin-right:auto; }
+  .tiles{ display:flex; flex-direction:column; gap:14px; }
+  .tile{
+    background:var(--ink-2); border-radius:18px; padding:22px 20px; text-align:left;
+    display:flex; flex-direction:column; gap:4px; border-top:4px solid var(--slate-dim);
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .tile:active{ transform: scale(.98); }
+  .tile.host{ border-top-color: var(--gold); }
+  .tile.team{ border-top-color: var(--teal); }
+  .tile-label{ font-family:var(--font-display); font-size:20px; }
+  .tile-desc{ color:var(--slate); font-size:13.5px; line-height:1.4; }
+  .role-foot{ color:var(--slate-dim); font-size:12.5px; text-align:center; margin-top:auto; padding-top:30px; line-height:1.5; }
+
+  /* ---------- Headings ---------- */
+  h1.screen-title{ font-family:var(--font-display); font-size:26px; margin:6px 0 4px; }
+  .screen-sub{ color:var(--slate); font-size:14px; margin:0 0 24px; line-height:1.5; }
+
+  /* ---------- Form elements ---------- */
+  .field-label{ font-size:12.5px; color:var(--slate); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; display:block; }
+  .text-input{
+    width:100%; background:transparent; border:none; border-bottom:2px solid var(--slate-dim);
+    color:var(--paper); font-size:18px; padding:10px 2px; font-family:var(--font-body); font-weight:600;
+  }
+  .text-input:focus{ border-bottom-color:var(--gold); }
+  .text-input::placeholder{ color:var(--slate-dim); font-weight:500; }
+  .code-input{ font-family:var(--font-mono); letter-spacing:.18em; text-transform:uppercase; font-size:24px; text-align:center; }
+
+  .team-row{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .team-row .text-input{ flex:1; }
+  .icon-btn{
+    width:34px; height:34px; border-radius:10px; background:var(--ink-2); color:var(--slate);
+    font-size:18px; line-height:1; display:flex; align-items:center; justify-content:center;
+  }
+  .icon-btn:disabled{ opacity:.3; }
+  .icon-btn:active:not(:disabled){ background:var(--ink-3); color:var(--coral); }
+
+  .link-btn{ background:none; color:var(--gold); font-size:14.5px; font-weight:700; padding:6px 0; text-align:left; }
+  .link-btn:active{ color:var(--gold-2); }
+
+  .btn-primary{
+    background:linear-gradient(180deg, var(--gold), var(--gold-2)); color:var(--ink); font-weight:700;
+    font-size:16px; padding:16px 20px; border-radius:14px; width:100%; margin-top:10px;
+  }
+  .btn-primary:disabled{ opacity:.35; }
+  .btn-primary:active:not(:disabled){ filter:brightness(.93); }
+  .btn-ghost{
+    background:var(--ink-2); color:var(--paper); font-weight:600; font-size:14px;
+    padding:10px 14px; border-radius:10px;
+  }
+  .btn-ghost:active{ background:var(--ink-3); }
+  .btn-danger{ background:transparent; color:var(--coral); font-weight:600; font-size:13.5px; padding:10px 0; }
+
+  .error-text{ color:var(--coral); font-size:13.5px; margin-top:10px; min-height:18px; }
+
+  /* ---------- Flap tiles (signature element) ---------- */
+  .flap{
+    display:flex; align-items:center; justify-content:center; position:relative;
+    background:linear-gradient(180deg,#262C46,#171B2C); color:var(--gold);
+    font-family:var(--font-mono); font-weight:700; border-radius:7px;
+    box-shadow:0 3px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .flap::after{ content:''; position:absolute; left:3px; right:3px; top:50%; height:1px; background:rgba(0,0,0,.4); }
+  .code-flap{ width:40px; height:52px; font-size:26px; animation:flapIn .42s ease-out both; }
+  .flap.small{ width:30px; height:38px; font-size:15px; color:var(--paper); }
+  .flap.flap-gold{ color:var(--ink); background:linear-gradient(180deg,var(--gold),var(--gold-2)); }
+  @keyframes flapIn{ from{ transform:rotateX(-95deg); opacity:0; } to{ transform:rotateX(0deg); opacity:1; } }
+  @media (prefers-reduced-motion: reduce){ .code-flap{ animation:none; } }
+
+  .code-block{ text-align:center; margin:6px 0 4px; }
+  .code-tiles{ display:flex; gap:6px; justify-content:center; }
+  .code-caption{ color:var(--slate); font-size:13px; margin-top:10px; }
+
+  /* ---------- Host live ---------- */
+  .host-head{ display:flex; align-items:center; justify-content:space-between; margin:18px 0 16px; }
+  .round-pill{
+    display:inline-flex; align-items:center; gap:7px; background:var(--ink-2); color:var(--paper);
+    font-size:13px; font-weight:700; padding:7px 13px; border-radius:100px;
+  }
+  .round-pill .dot{ width:7px; height:7px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 3px rgba(34,195,172,.2); }
+  .host-actions{ display:flex; gap:8px; }
+
+  .empty-state{
+    border:1.5px dashed var(--slate-dim); border-radius:16px; padding:34px 20px; text-align:center;
+    color:var(--slate); font-size:14.5px; line-height:1.5;
+  }
+  .buzz-list{ display:flex; flex-direction:column; gap:10px; }
+  .buzz-row{
+    display:flex; align-items:center; gap:14px; background:var(--ink-2); border-radius:14px; padding:12px 14px;
+  }
+  .buzz-row.buzz-first{
+    background:linear-gradient(180deg, rgba(242,183,5,.16), rgba(242,183,5,.05)); border:1.5px solid var(--gold);
+    padding:18px 16px;
+  }
+  .buzz-meta{ flex:1; min-width:0; }
+  .buzz-team{ font-weight:700; font-size:15.5px; }
+  .buzz-row.buzz-first .buzz-team{ font-size:19px; font-family:var(--font-display); }
+  .buzz-name{ color:var(--slate); font-size:13px; margin-top:2px; }
+  .buzz-delta{ font-family:var(--font-mono); color:var(--slate); font-size:13px; font-weight:600; flex-shrink:0; }
+  .buzz-row.buzz-first .buzz-delta{ color:var(--gold); font-size:14px; }
+
+  .waiting-list{ margin-top:16px; display:flex; flex-direction:column; gap:6px; }
+  .waiting-row{ font-size:13.5px; color:var(--slate-dim); display:flex; justify-content:space-between; padding:6px 4px; }
+  .waiting-row .dim{ color:var(--slate-dim); font-style:italic; }
+
+  .add-team-form{ display:flex; gap:8px; margin-top:18px; align-items:center; }
+  .add-team-form .text-input{ font-size:15px; padding:8px 2px; }
+
+  .host-foot{ margin-top:26px; }
+
+  /* ---------- Team screens ---------- */
+  .team-tile{
+    width:100%; text-align:left; background:var(--ink-2); border-radius:14px; padding:16px 16px;
+    margin-bottom:10px; border:1.5px solid transparent; font-weight:700; font-size:16px; color:var(--paper);
+  }
+  .team-tile.selected{ border-color:var(--teal); background:var(--ink-3); }
+
+  .name-form{ margin-top:18px; padding-top:18px; border-top:1px solid var(--ink-3); }
+
+  .buzz-screen{ flex:1; display:flex; flex-direction:column; }
+  .buzz-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .team-chip{ background:var(--ink-2); padding:8px 14px; border-radius:100px; font-weight:700; font-size:14px; }
+  .name-chip{ color:var(--slate); font-size:13px; }
+  .buzz-stage{ flex:1; display:flex; align-items:center; justify-content:center; padding:10px 0; }
+  .buzz-btn{
+    width:100%; aspect-ratio:1/1; max-height:62vh; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold), var(--gold-2));
+    font-family:var(--font-display); font-size:34px; color:var(--ink);
+    box-shadow:0 10px 0 rgba(0,0,0,.35), 0 18px 30px rgba(0,0,0,.4);
+    display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.2;
+  }
+  .buzz-btn:active{ transform:translateY(6px); box-shadow:0 4px 0 rgba(0,0,0,.35), 0 8px 16px rgba(0,0,0,.3); }
+  .buzz-btn.buzzed{
+    background:radial-gradient(circle at 35% 30%, var(--coral), #C73E3E); color:var(--paper);
+    box-shadow:0 10px 0 rgba(0,0,0,.35);
+  }
+  .buzz-btn.taken{ background:var(--ink-2); color:var(--slate); box-shadow:none; }
+  .buzz-status{ text-align:center; color:var(--slate); font-size:14px; margin-top:18px; min-height:20px; }
+  .ended-box{ text-align:center; color:var(--slate); padding:40px 20px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+/* ============== State ============== */
+const state = {
+  screen: 'role',
+  code: null,
+  meta: null,                 // { teams:[{id,name}], round, status, createdAt }
+  buzzes: {},                 // teamId -> {ts, name}
+  knownBuzzKeys: new Set(),
+  pollHandle: null,
+  setup: { teams: [{id:1,name:'Team 1'},{id:2,name:'Team 2'}], nextId: 3 },
+  team: { myTeamId: null, myName: '', myBuzzed: false, myBuzzInfo: null }
+};
+
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function generateCode(){
+  let s = '';
+  for (let i=0;i<5;i++) s += CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];
+  return s;
+}
+function escapeHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function clearPoll(){ if(state.pollHandle){ clearInterval(state.pollHandle); state.pollHandle = null; } }
+
+/* ============== Storage helpers ============== */
+async function metaGet(code){
+  try{ const r = await window.storage.get(`buzzer:${code}:meta`, true); return r ? JSON.parse(r.value) : null; }
+  catch(e){ return null; }
+}
+async function metaSet(code, obj){
+  try{ await window.storage.set(`buzzer:${code}:meta`, JSON.stringify(obj), true); return true; }
+  catch(e){ console.error('metaSet failed', e); return false; }
+}
+function buzzKey(code, round, teamId){ return `buzzer:${code}:buzz:${round}:${teamId}`; }
+async function buzzGet(code, round, teamId){
+  try{ const r = await window.storage.get(buzzKey(code,round,teamId), true); return r ? JSON.parse(r.value) : null; }
+  catch(e){ return null; }
+}
+async function buzzSet(code, round, teamId, payload){
+  try{ await window.storage.set(buzzKey(code,round,teamId), JSON.stringify(payload), true); return true; }
+  catch(e){ return false; }
+}
+async function buzzListKeys(code, round){
+  try{ const r = await window.storage.list(`buzzer:${code}:buzz:${round}:`, true); return r ? r.keys : []; }
+  catch(e){ return []; }
+}
+
+/* ============== Root render dispatch ============== */
+function root(){ return document.getElementById('root'); }
+
+function goHome(){
+  clearPoll();
+  state.screen='role'; state.code=null; state.meta=null; state.buzzes={}; state.knownBuzzKeys=new Set();
+  state.team = { myTeamId:null, myName:'', myBuzzed:false, myBuzzInfo:null };
+  state.setup = { teams:[{id:1,name:'Team 1'},{id:2,name:'Team 2'}], nextId:3 };
+  renderRole();
+}
+
+/* ============== ROLE SCREEN ============== */
+function renderRole(){
+  state.screen='role';
+  root().innerHTML = `
+    <div class="screen">
+      <div class="hero">
+        <div class="wordmark">BUZZ<span class="accent">IN</span></div>
+        <div class="tagline">A buzzer for trivia nights, game shows, and classroom quizzes. One host, any number of teams.</div>
+      </div>
+      <div class="tiles">
+        <button class="tile host" onclick="enterHostSetup()">
+          <span class="tile-label">Host a Game</span>
+          <span class="tile-desc">Set up teams and watch buzzes come in live.</span>
+        </button>
+        <button class="tile team" onclick="enterTeamJoin()">
+          <span class="tile-label">Join as a Team</span>
+          <span class="tile-desc">Enter the room code your host gives you.</span>
+        </button>
+      </div>
+      <div class="role-foot">Every device — host and teams — needs an internet connection and the same room code. No app install needed.</div>
+    </div>`;
+}
+
+/* ============== HOST SETUP ============== */
+function enterHostSetup(){ state.screen='host-setup'; renderHostSetup(); }
+
+function renderHostSetup(){
+  const rows = state.setup.teams.map((t,i) => `
+    <div class="team-row">
+      <input class="text-input" type="text" value="${escapeHtml(t.name)}" placeholder="Team ${i+1}"
+             oninput="updateSetupTeamName(${t.id}, this.value)">
+      <button class="icon-btn" ${state.setup.teams.length<=2?'disabled':''} onclick="removeSetupTeam(${t.id})" aria-label="Remove team">&times;</button>
+    </div>`).join('');
+
+  root().innerHTML = `
+    <div class="screen">
+      <button class="leave" onclick="goHome()">&larr; Leave</button>
+      <h1 class="screen-title">Set up your teams</h1>
+      <p class="screen-sub">Add at least two teams. You can add more once the game has started, too.</p>
+      <div>${rows}</div>
+      <button class="link-btn" onclick="addSetupTeam()">+ Add another team</button>
+      <button class="btn-primary" onclick="startHosting()">Start Hosting</button>
+    </div>`;
+}
+function updateSetupTeamName(id, value){
+  const t = state.setup.teams.find(t=>t.id===id);
+  if(t) t.name = value;
+}
+function addSetupTeam(){
+  const n = state.setup.teams.length+1;
+  state.setup.teams.push({id: state.setup.nextId++, name:`Team ${n}`});
+  renderHostSetup();
+}
+function removeSetupTeam(id){
+  if(state.setup.teams.length<=2) return;
+  state.setup.teams = state.setup.teams.filter(t=>t.id!==id);
+  renderHostSetup();
+}
+async function startHosting(){
+  const code = generateCode();
+  const teams = state.setup.teams.map((t,i)=>({id:t.id, name: (t.name||'').trim() || `Team ${i+1}`}));
+  state.code = code;
+  state.meta = { teams, round: 0, status: 'live', createdAt: Date.now() };
+  state.buzzes = {}; state.knownBuzzKeys = new Set();
+  await metaSet(code, state.meta);
+  enterHostLive();
+}
+
+/* ============== HOST LIVE ============== */
+function enterHostLive(){
+  state.screen='host-live';
+  renderHostLive();
+  clearPoll();
+  state.pollHandle = setInterval(pollHostBuzzes, 1500);
+}
+function renderHostLive(){
+  const codeTilesHtml = state.code.split('').map((ch,i)=>
+    `<div class="flap code-flap" style="animation-delay:${i*70}ms">${ch}</div>`).join('');
+
+  root().innerHTML = `
+    <div class="screen">
+      <button class="leave" onclick="endSession()">&larr; End session</button>
+      <div class="code-block">
+        <div class="code-tiles">${codeTilesHtml}</div>
+        <div class="code-caption">Share this code with your teams</div>
+      </div>
+      <div class="host-head">
+        <span class="round-pill"><span class="dot"></span> Round ${state.meta.round+1}</span>
+        <div class="host-actions">
+          <button class="btn-ghost" onclick="toggleAddTeam()">+ Team</button>
+          <button class="btn-ghost" onclick="nextRound()">Next Round</button>
+        </div>
+      </div>
+      <div id="buzz-area"></div>
+      <div id="add-team-area"></div>
+    </div>`;
+  renderBuzzArea();
+}
+function renderBuzzArea(){
+  const teams = state.meta.teams;
+  const buzzedList = teams.filter(t=>state.buzzes[t.id])
+    .map(t=>({...t, info: state.buzzes[t.id]}))
+    .sort((a,b)=>a.info.ts-b.info.ts);
+  const waitingList = teams.filter(t=>!state.buzzes[t.id]);
+
+  let html = '';
+  if(buzzedList.length===0){
+    html += `<div class="empty-state">No buzzes yet — waiting for a team to buzz in.</div>`;
+  } else {
+    const firstTs = buzzedList[0].info.ts;
+    html += '<div class="buzz-list">';
+    buzzedList.forEach((t,i)=>{
+      const delta = i===0 ? '+0.00s' : '+' + ((t.info.ts-firstTs)/1000).toFixed(2) + 's';
+      html += `
+        <div class="buzz-row ${i===0?'buzz-first':''}">
+          <div class="flap small ${i===0?'flap-gold':''}">${i+1}</div>
+          <div class="buzz-meta">
+            <div class="buzz-team">${escapeHtml(t.name)}</div>
+            ${t.info.name ? `<div class="buzz-name">${escapeHtml(t.info.name)}</div>` : ''}
+          </div>
+          <div class="buzz-delta">${delta}</div>
+        </div>`;
+    });
+    html += '</div>';
+  }
+  if(waitingList.length){
+    html += '<div class="waiting-list">' + waitingList.map(t=>
+      `<div class="waiting-row"><span>${escapeHtml(t.name)}</span><span class="dim">waiting…</span></div>`
+    ).join('') + '</div>';
+  }
+  const area = document.getElementById('buzz-area');
+  if(area) area.innerHTML = html;
+}
+async function pollHostBuzzes(){
+  if(state.screen!=='host-live') return;
+  const keys = await buzzListKeys(state.code, state.meta.round);
+  let changed = false;
+  for(const k of keys){
+    if(state.knownBuzzKeys.has(k)) continue;
+    try{
+      const r = await window.storage.get(k, true);
+      if(r){
+        const teamId = Number(k.split(':').pop());
+        state.buzzes[teamId] = JSON.parse(r.value);
+        state.knownBuzzKeys.add(k);
+        changed = true;
+      }
+    }catch(e){}
+  }
+  if(changed) renderBuzzArea();
+}
+function nextRound(){
+  state.meta.round += 1;
+  state.buzzes = {}; state.knownBuzzKeys = new Set();
+  metaSet(state.code, state.meta);
+  renderHostLive();
+}
+function toggleAddTeam(){
+  const el = document.getElementById('add-team-area');
+  if(!el) return;
+  if(el.dataset.open==='1'){ el.dataset.open=''; el.innerHTML=''; return; }
+  el.dataset.open='1';
+  el.innerHTML = `
+    <div class="add-team-form">
+      <input class="text-input" id="new-team-input" type="text" placeholder="New team name">
+      <button class="btn-ghost" onclick="confirmAddTeam()">Add</button>
+    </div>`;
+}
+async function confirmAddTeam(){
+  const input = document.getElementById('new-team-input');
+  const name = (input && input.value.trim()) || `Team ${state.meta.teams.length+1}`;
+  const maxId = Math.max(0, ...state.meta.teams.map(t=>t.id));
+  state.meta.teams.push({id:maxId+1, name});
+  await metaSet(state.code, state.meta);
+  renderHostLive();
+}
+async function endSession(){
+  if(state.meta){
+    state.meta.status = 'ended';
+    await metaSet(state.code, state.meta);
+  }
+  goHome();
+}
+
+/* ============== TEAM JOIN ============== */
+function enterTeamJoin(){ state.screen='team-join'; renderTeamJoin(); }
+function renderTeamJoin(){
+  root().innerHTML = `
+    <div class="screen">
+      <button class="leave" onclick="goHome()">&larr; Leave</button>
+      <h1 class="screen-title">Join a Game</h1>
+      <p class="screen-sub">Ask your host for the room code shown on their screen.</p>
+      <span class="field-label">Room code</span>
+      <input class="text-input code-input" id="join-code-input" type="text" maxlength="5"
+             placeholder="ABCDE" autocapitalize="characters" autocomplete="off">
+      <div class="error-text" id="join-error"></div>
+      <button class="btn-primary" onclick="submitJoinCode()">Find Game</button>
+    </div>`;
+  document.getElementById('join-code-input').focus();
+}
+async function submitJoinCode(){
+  const input = document.getElementById('join-code-input');
+  const code = (input.value || '').trim().toUpperCase();
+  const errEl = document.getElementById('join-error');
+  if(code.length < 4){ errEl.textContent = 'Enter the full room code your host gave you.'; return; }
+  const meta = await metaGet(code);
+  if(!meta){ errEl.textContent = "We couldn't find that code. Check it and try again."; return; }
+  if(meta.status === 'ended'){ errEl.textContent = 'That game has ended. Ask your host for a new code.'; return; }
+  state.code = code;
+  state.meta = meta;
+  enterTeamPick();
+}
+
+/* ============== TEAM PICK ============== */
+function enterTeamPick(){ state.screen='team-pick'; renderTeamPick(); }
+function renderTeamPick(){
+  const tiles = state.meta.teams.map(t => `
+    <button class="team-tile ${state.team.myTeamId===t.id?'selected':''}" onclick="selectTeam(${t.id})">
+      ${escapeHtml(t.name)}
+    </button>`).join('');
+
+  const nameForm = state.team.myTeamId ? `
+    <div class="name-form">
+      <span class="field-label">Your name (optional)</span>
+      <input class="text-input" id="team-name-input" type="text" placeholder="e.g. Alice"
+             value="${escapeHtml(state.team.myName)}" oninput="state.team.myName=this.value">
+      <button class="btn-primary" onclick="startBuzzing()">Start Buzzing</button>
+    </div>` : '';
+
+  root().innerHTML = `
+    <div class="screen">
+      <button class="leave" onclick="goHome()">&larr; Leave</button>
+      <h1 class="screen-title">Which team are you on?</h1>
+      <p class="screen-sub">Room code <strong>${escapeHtml(state.code)}</strong></p>
+      <div>${tiles}</div>
+      ${nameForm}
+    </div>`;
+}
+function selectTeam(id){ state.team.myTeamId = id; renderTeamPick(); }
+function startBuzzing(){
+  state.team.myBuzzed = false;
+  state.team.myBuzzInfo = null;
+  enterTeamBuzz();
+}
+
+/* ============== TEAM BUZZ ============== */
+function enterTeamBuzz(){
+  state.screen='team-buzz';
+  renderTeamBuzz();
+  clearPoll();
+  state.pollHandle = setInterval(pollTeamMeta, 2000);
+}
+function teamName(){
+  const t = state.meta.teams.find(t=>t.id===state.team.myTeamId);
+  return t ? t.name : 'Team';
+}
+function renderTeamBuzz(){
+  const buzzed = state.team.myBuzzed;
+  const info = state.team.myBuzzInfo;
+  const mine = info && info.name === state.team.myName;
+  let statusText = 'Tap as soon as you know the answer.';
+  let btnClass = 'buzz-btn';
+  let btnLabel = 'BUZZ IN';
+  if(buzzed){
+    btnClass += mine ? ' buzzed' : ' taken';
+    btnLabel = mine ? 'BUZZED IN' : 'TEAM BUZZED';
+    statusText = mine
+      ? 'Waiting for the host…'
+      : `${info && info.name ? escapeHtml(info.name) : 'A teammate'} already buzzed for your team.`;
+  }
+  root().innerHTML = `
+    <div class="screen buzz-screen">
+      <button class="leave" onclick="goHome()">&larr; Leave</button>
+      <div class="buzz-top">
+        <span class="team-chip">${escapeHtml(teamName())}</span>
+        ${state.team.myName ? `<span class="name-chip">${escapeHtml(state.team.myName)}</span>` : ''}
+      </div>
+      <div class="buzz-stage">
+        <button class="${btnClass}" id="buzz-button" onclick="handleBuzz()" ${buzzed?'disabled':''}>${btnLabel}</button>
+      </div>
+      <div class="buzz-status">${statusText}</div>
+    </div>`;
+}
+async function handleBuzz(){
+  if(state.team.myBuzzed) return;
+  const existing = await buzzGet(state.code, state.meta.round, state.team.myTeamId);
+  if(existing){
+    state.team.myBuzzed = true; state.team.myBuzzInfo = existing;
+    renderTeamBuzz();
+    return;
+  }
+  const payload = { ts: Date.now(), name: state.team.myName || '' };
+  state.team.myBuzzed = true; state.team.myBuzzInfo = payload;
+  renderTeamBuzz();
+  const ok = await buzzSet(state.code, state.meta.round, state.team.myTeamId, payload);
+  if(!ok){
+    state.team.myBuzzed = false; state.team.myBuzzInfo = null;
+    renderTeamBuzz();
+  }
+}
+async function pollTeamMeta(){
+  if(state.screen!=='team-buzz') return;
+  const meta = await metaGet(state.code);
+  if(!meta) return;
+  if(meta.status === 'ended'){
+    clearPoll();
+    root().innerHTML = `<div class="screen"><div class="ended-box">The host ended this game.<br><button class="btn-primary" onclick="goHome()" style="margin-top:18px;">Back to Start</button></div></div>`;
+    return;
+  }
+  if(meta.round !== state.meta.round){
+    state.meta = meta;
+    state.team.myBuzzed = false;
+    state.team.myBuzzInfo = null;
+    renderTeamBuzz();
+  } else {
+    state.meta = meta;
+  }
+}
+
+/* ============== Init ============== */
+renderRole();
+</script>
+</body>
+</html>
